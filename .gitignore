@@ -1,0 +1,11 @@
+# Opentofu : etat, plan, secrets, provider telechargé
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+crash.log
+
+# Wazuh : Contient les mots de passe et certificats
+wazuh-install-files.tar
+

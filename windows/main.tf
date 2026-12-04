@@ -1,12 +1,24 @@
-locals {
 
-  postes = {
-    "poste-salle" = { vm_id = 107, vlan = 40 }
-    # "poste-admin" = { vm_id = 108, vlan = 20 }
-    # "poste-peda"   = { vm_id = 109, vlan = 30 }
-    # "poste-it"      = { vm_id = 110, vlan = 99 }
-  }
-}
+
+
+    locals {
+      roles = {
+        salle = { vlan = 40, count = 1, vm_id_base = 107 }  # actif
+        admin = { vlan = 20, count = 0, vm_id_base = 108 }  # en pause
+        peda  = { vlan = 30, count = 0, vm_id_base = 109 }  # en pause
+        it    = { vlan = 99, count = 0, vm_id_base = 110 }  # en pause
+      }
+    
+      postes = merge([
+        for role, cfg in local.roles : {
+          for i in range(1, cfg.count + 1) :
+          format("PC-%s-%02d", upper(role), i) => {
+            vm_id = cfg.vm_id_base + i - 1
+            vlan  = cfg.vlan
+          }
+        }
+      ]...)
+    }
 
 
 resource "proxmox_virtual_environment_vm" "poste" {

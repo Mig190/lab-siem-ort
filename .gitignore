@@ -9,3 +9,6 @@ crash.log
 # Wazuh : Contient les mots de passe et certificats
 wazuh-install-files.tar
 
+
+#Ansible coffre  fort de mot de passe 
+vault.yml

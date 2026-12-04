@@ -1,12 +1,9 @@
-
-
-
     locals {
       roles = {
         salle = { vlan = 40, count = 1, vm_id_base = 107 }  # actif
-        admin = { vlan = 20, count = 0, vm_id_base = 108 }  # en pause
-        peda  = { vlan = 30, count = 0, vm_id_base = 109 }  # en pause
-        it    = { vlan = 99, count = 0, vm_id_base = 110 }  # en pause
+        admin = { vlan = 20, count = 1, vm_id_base = 108 }  # en pause
+        peda  = { vlan = 30, count = 1, vm_id_base = 109 }  # en pause
+        it    = { vlan = 99, count = 1, vm_id_base = 110 }  # en pause
       }
     
       postes = merge([

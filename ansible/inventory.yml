@@ -1,0 +1,14 @@
+postes_windows:
+  hosts:
+    PC-SALLE-01:
+      ansible_host: 10.10.40.102
+      ou: "OU=Postes-Salles,OU=Ordinateurs,OU=ORT,DC=ort-lab,DC=internal"
+    PC-ADMIN-01:
+      ansible_host: 10.10.20.20
+      ou: "OU=Postes-Admin,OU=Ordinateurs,OU=ORT,DC=ort-lab,DC=internal"
+    PC-PEDA-01:
+      ansible_host: 10.10.30.20
+      ou: "OU=Postes-Peda,OU=Ordinateurs,OU=ORT,DC=ort-lab,DC=internal"
+    PC-IT-01:
+      ansible_host: 10.10.99.11
+      ou: "OU=Postes-IT,OU=Ordinateurs,OU=ORT,DC=ort-lab,DC=internal"

@@ -1,0 +1,6 @@
+- name: Tester WinRM vers les postes
+  hosts: postes_windows
+  gather_facts: false
+  tasks:
+    - name: win_ping
+      ansible.windows.win_ping:

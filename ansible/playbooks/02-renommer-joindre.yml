@@ -1,0 +1,13 @@
+- name: Renommer les postes et les joindre au domaine
+  hosts: postes_windows
+  gather_facts: false
+  tasks:
+    - name: Renommer, joindre au domaine, placer dans la bonne OU
+      microsoft.ad.membership:
+        dns_domain_name: "{{ domaine }}"
+        hostname: "{{ inventory_hostname }}"
+        domain_admin_user: "{{ vault_join_user }}"
+        domain_admin_password: "{{ vault_join_password }}"
+        domain_ou_path: "{{ ou }}"
+        state: domain
+        reboot: true

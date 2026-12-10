@@ -12,3 +12,24 @@ postes_windows:
     PC-IT-01:
       ansible_host: 10.10.99.11
       ou: "OU=Postes-IT,OU=Ordinateurs,OU=ORT,DC=ort-lab,DC=internal"
+
+serveurs_windows:
+  hosts:
+    srv-fichiers:
+      ansible_host: 10.10.10.11
+      ou: "OU=Serveurs,OU=Ordinateurs,OU=ORT,DC=ort-lab,DC=internal"    
+
+attaquant:
+  hosts:
+    kali-attaquant:
+      ansible_host: 10.10.40.50
+      ansible_user: kali
+      ansible_ssh_common_args: '-o StrictHostKeyChecking=accept-new'
+
+linux_salles:
+  hosts:
+    debian-salle-02:
+      ansible_host: 10.10.40.60
+      ansible_user: debian
+      ansible_python_interpreter: /usr/bin/python3
+      ansible_ssh_common_args: '-o StrictHostKeyChecking=accept-new'

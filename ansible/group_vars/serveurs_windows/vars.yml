@@ -1,0 +1,7 @@
+ansible_connection: winrm
+ansible_port: 5985
+ansible_winrm_scheme: http
+ansible_winrm_transport: ntlm
+ansible_user: '.\Administrateur'
+ansible_password: "{{ vault_srv_admin_password }}"
+domaine: ort-lab.internal

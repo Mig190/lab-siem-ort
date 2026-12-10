@@ -1,0 +1,61 @@
+- name: Debian salle - jonction au domaine (realmd + sssd)
+  hosts: linux_salles
+  become: true
+  gather_facts: false
+  vars:
+    join_user: "{{ vault_join_user.split('@')[0] }}"   # svc-jonction-postes (compte de niveau 2)
+
+  tasks:
+    - name: Paquets de jonction AD
+      ansible.builtin.apt:
+        name: [realmd, sssd, sssd-tools, adcli, krb5-user, samba-common-bin, libnss-sss, libpam-sss, chrony]
+        update_cache: true
+      environment:
+        DEBIAN_FRONTEND: noninteractive
+
+    - name: Heure synchronisee sur DC01 (Kerberos tolere 5 minutes d'ecart)
+      ansible.builtin.copy:
+        dest: /etc/chrony/sources.d/dc01.sources
+        content: "server {{ dc_ip }} iburst prefer\n"
+        mode: "0644"
+      notify: Redemarrer chrony
+
+    - name: Retirer le pool NTP Internet par defaut (DC01 seule source d'heure)
+      ansible.builtin.lineinfile:
+        path: /etc/chrony/chrony.conf
+        regexp: '^pool '
+        state: absent
+      notify: Redemarrer chrony
+
+    - name: Appliquer l'heure avant la jonction
+      ansible.builtin.meta: flush_handlers
+
+    - name: Attendre que l'heure soit synchronisee (echec si DC01 injoignable en NTP)
+      ansible.builtin.command: chronyc waitsync 30 0.5
+      changed_when: false
+
+    - name: Verifier si la machine est deja dans le domaine
+      ansible.builtin.command: realm list --name-only
+      register: realm_actuel
+      changed_when: false
+
+    - name: Joindre le domaine (OU Postes-Salles)
+      ansible.builtin.shell: |
+        set -o pipefail
+        printf '%s' "$JOIN_PASS" | realm join --membership-software=samba --install=/ --user="{{ join_user }}" --computer-ou="{{ ou_postes }}" {{ domaine }}
+      args:
+        executable: /bin/bash
+      environment:
+        JOIN_PASS: "{{ vault_join_password }}"
+      when: domaine not in realm_actuel.stdout
+      no_log: true
+
+    - name: Creer le dossier personnel a la premiere connexion d'un compte AD
+      ansible.builtin.command: pam-auth-update --enable mkhomedir
+      changed_when: false
+
+  handlers:
+    - name: Redemarrer chrony
+      ansible.builtin.systemd_service:
+        name: chrony
+        state: restarted

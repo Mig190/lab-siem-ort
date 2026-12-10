@@ -1,0 +1,6 @@
+# group_vars/linux_salles/vars.yml - variables du groupe linux_salles (pc-salle-02), sans secret
+wazuh_manager: "10.10.15.11"
+wazuh_version: "4.14.11-1"
+domaine: "ort-lab.internal"
+dc_ip: "10.10.10.10"
+ou_postes: "OU=Postes-Salles,OU=Ordinateurs,OU=ORT,DC=ort-lab,DC=internal"

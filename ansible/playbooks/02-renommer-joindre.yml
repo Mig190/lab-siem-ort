@@ -1,7 +1,26 @@
-- name: Renommer les postes et les joindre au domaine
+- name: Postes (niveau2) Renommer les postes et les joindre au domaine
   hosts: postes_windows
   gather_facts: false
   tasks:
+    - name: Renommer, joindre au domaine, placer dans la bonne OU
+      microsoft.ad.membership:
+        dns_domain_name: "{{ domaine }}"
+        hostname: "{{ inventory_hostname }}"
+        domain_admin_user: "{{ vault_join_user }}"
+        domain_admin_password: "{{ vault_join_password }}"
+        domain_ou_path: "{{ ou }}"
+        state: domain
+        reboot: true
+
+  
+- name: Serveurs (niveau1) -Attendre l instalation puis joindre au domaine
+  hosts: serveurs_windows
+  gather_facts: false
+  tasks:
+    -  name: Attendre que WinRM reponde (fin de l'installation) 
+       ansible.builtin.wait_for_connection: 
+            timeout: 1800
+
     - name: Renommer, joindre au domaine, placer dans la bonne OU
       microsoft.ad.membership:
         dns_domain_name: "{{ domaine }}"

@@ -12,3 +12,7 @@ wazuh-install-files.tar
 
 #Ansible coffre  fort de mot de passe 
 vault.yml
+#agent wazuh seratele harger sur internet 
+# Installeurs binaires (a telecharger)
+
+*.bak*

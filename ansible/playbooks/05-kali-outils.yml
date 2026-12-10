@@ -1,0 +1,15 @@
+- name: Préparer la machine d'''attaquant Kali
+  hosts: attaquant    
+  become: true     
+  gather_facts:   false 
+
+  tasks: 
+  -   name:   Attendre que Kali réponde en SSH (Premier démarrage cloud-init) 
+      ansible.builtin.wait_for_connection:                 
+       timeout:   600         
+
+  -   name:   Installer les outils             
+      ansible.builtin.apt:                 
+        name: [nmap, hydra, dnsutils]                 
+        update_cache: true
+        

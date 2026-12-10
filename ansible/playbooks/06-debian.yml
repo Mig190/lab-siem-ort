@@ -1,0 +1,71 @@
+- name: Debian salle - agent Wazuh et SSH pour le scenario 5
+  hosts: linux_salles
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Attendre la fin de cloud-init (SSH disponible)
+      ansible.builtin.wait_for_connection:
+        timeout: 600
+
+    - name: Attendre la fin des taches de premier demarrage (cloud-init)
+      ansible.builtin.command: cloud-init status --wait
+      changed_when: false
+      failed_when: false   # code 2 = termine avec avertissements, sans gravite
+
+    - name: Paquets de base (rsyslog pour avoir /var/log/auth.log, lu par l'agent)
+      ansible.builtin.apt:
+        name: [gnupg, curl, openssh-server, rsyslog]
+        update_cache: true
+
+    - name: Cle GPG Wazuh
+      ansible.builtin.shell: |
+        set -o pipefail
+        curl -fsSL https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --batch --dearmor -o /usr/share/keyrings/wazuh.gpg
+      args:
+        executable: /bin/bash
+        creates: /usr/share/keyrings/wazuh.gpg
+
+    - name: Depot Wazuh
+      ansible.builtin.apt_repository:
+        repo: "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main"
+        filename: wazuh
+        state: present
+
+    - name: Installer l'agent Wazuh (version figee)
+      ansible.builtin.apt:
+        name: "wazuh-agent={{ wazuh_version }}"
+        update_cache: true
+      environment:
+        WAZUH_MANAGER: "{{ wazuh_manager }}"
+        WAZUH_AGENT_NAME: "{{ inventory_hostname }}"
+        WAZUH_REGISTRATION_PASSWORD: "{{ vault_wazuh_enroll_password }}"
+      no_log: true
+
+    - name: Bloquer les mises a jour de l'agent (composants alignes)
+      ansible.builtin.dpkg_selections:
+        name: wazuh-agent
+        selection: hold
+
+    - name: Demarrer l'agent au boot
+      ansible.builtin.systemd_service:
+        name: wazuh-agent
+        enabled: true
+        state: started
+        daemon_reload: true
+
+    - name: SSH - autoriser le mot de passe (scenario de force brute, choix du lab)
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/10-lab.conf
+        content: |
+          # Lab ORT - scenario 5 : mot de passe autorise volontairement pour la demonstration.
+          # Hydra : viser des comptes locaux ou inexistants (machine jointe : comptes AD verrouillables).
+          PasswordAuthentication yes
+        mode: "0644"
+      notify: Redemarrer SSH
+
+  handlers:
+    - name: Redemarrer SSH
+      ansible.builtin.systemd_service:
+        name: ssh
+        state: restarted

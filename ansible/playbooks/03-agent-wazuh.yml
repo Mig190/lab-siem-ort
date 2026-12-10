@@ -1,0 +1,37 @@
+- name: Installer l'agent Wazuh sur les postes  
+  hosts: postes_windows:serveurs_windows
+  gather_facts: false
+  vars:
+    wazuh_version: "4.14.11-1"
+    wazuh_manager: "10.10.15.11"
+  tasks:
+    - name: Copier l'installateur sur le poste
+      ansible.windows.win_copy:
+        src: "files/wazuh-agent-{{ wazuh_version }}.msi"
+        dest: 'C:\Windows\Temp\wazuh-agent.msi'
+
+    - name: Installer l'agent et l'inscrire aupres du manager
+      ansible.windows.win_package:
+        path: 'C:\Windows\Temp\wazuh-agent.msi'
+        arguments: 'WAZUH_MANAGER="{{ wazuh_manager }}"'
+        creates_service: WazuhSvc
+        state: present
+
+    - name: Demarrer le service
+      ansible.windows.win_service:
+        name: WazuhSvc
+        state: started
+        start_mode: auto
+
+    - name: Deposer le mot de passe d'inscription 
+      ansible.windows.win_copy:
+        content: "{{ vault_wazuh_enroll_password }}"
+        dest: 'C:\Program Files (x86)\ossec-agent\authd.pass'
+      no_log: true
+      notify: Redemarrer l'agent
+
+  handlers:    
+    - name: Redemarrer l'agent
+      ansible.windows.win_service:
+        name: WazuhSvc
+        state: restarted

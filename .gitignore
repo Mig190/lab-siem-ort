@@ -14,5 +14,4 @@ wazuh-install-files.tar
 vault.yml
 #agent wazuh seratele harger sur internet 
 # Installeurs binaires (a telecharger)
-
 *.bak*
